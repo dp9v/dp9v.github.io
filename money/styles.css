@@ -76,7 +76,7 @@ dialog::backdrop { background: rgb(27 31 36 / 45%); }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .dialog-heading h2 { margin: 0; }
 #json-text { display: block; height: clamp(160px, 35vh, 360px); resize: vertical; font-family: ui-monospace, monospace; font-size: .85rem; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 dialog .error, dialog .notice { margin: 12px 0 0; padding: 10px 12px; }
 .site-footer { width: 100%; max-width: 1100px; margin: 0 auto; padding: 20px 24px 28px; border-top: 1px solid var(--rule); text-align: center; font-size: .75rem; color: var(--muted); }
 .site-footer a { color: inherit; text-underline-offset: 3px; }

@@ -10,6 +10,7 @@
   const monthForm = get("month-form");
   const jsonDialog = get("json-dialog");
   const jsonText = get("json-text");
+  const jsonFile = get("json-file");
   const transactionDrafts = new Map();
   const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   let data = { version: 1, months: [] };
@@ -57,8 +58,7 @@
   function load() {
     try {
       const raw = localStorage.getItem(storageKey);
-      const loaded = raw === null ? { version: 1, months: [] } : model.validate(JSON.parse(raw));
-      data = loaded;
+      data = raw === null ? {version: 1, months: []} : model.validate(JSON.parse(raw));
       storedRaw = raw;
     } catch (cause) {
       console.error("Unable to read money storage", cause);
@@ -526,9 +526,13 @@
     get("json-hint").hidden = exporting;
     jsonText.value = exporting ? JSON.stringify(data) : "";
     jsonText.readOnly = exporting;
+    jsonFile.value = "";
+    get("load-json").hidden = exporting;
     get("paste-json").hidden = exporting;
     get("copy-json").hidden = !exporting;
+    get("download-json").hidden = !exporting;
     get("import-json").hidden = exporting;
+    get("load-json").disabled = false;
     get("paste-json").disabled = false;
     get("copy-json").disabled = false;
     get("import-json").disabled = false;
@@ -558,6 +562,66 @@
     openJsonDialog("export");
   });
   get("import").addEventListener("click", () => openJsonDialog("import"));
+
+  get("load-json").addEventListener("click", () => jsonFile.click());
+  jsonFile.addEventListener("change", async () => {
+    const file = jsonFile.files[0];
+    if (!file || jsonMode !== "import") return;
+    const session = dialogSession;
+    const previousText = jsonText.value;
+    get("load-json").disabled = true;
+    get("paste-json").disabled = true;
+    get("import-json").disabled = true;
+    try {
+      const text = (await file.text()).replace(/^\uFEFF/, "");
+      if (!jsonDialog.open || session !== dialogSession) return;
+      if (jsonText.value !== previousText) {
+        showError("The input changed while reading the file. Load the file again if needed.");
+        return;
+      }
+      if (!text.trim()) {
+        showError("The file is empty. Choose a money planner JSON backup.");
+        return;
+      }
+      jsonText.value = text;
+      jsonNotice("File loaded. Choose Import to add its months.");
+      jsonText.focus();
+    } catch (cause) {
+      console.error("Unable to read money JSON file", cause);
+      if (jsonDialog.open && session === dialogSession) {
+        showError("Could not read the file. Try again or paste JSON into the field.");
+      }
+    } finally {
+      if (session === dialogSession) {
+        jsonFile.value = "";
+        get("load-json").disabled = false;
+        get("paste-json").disabled = false;
+        get("import-json").disabled = workspace.disabled;
+      }
+    }
+  });
+
+  get("download-json").addEventListener("click", () => {
+    if (jsonMode !== "export") return;
+    let url;
+    const link = element("a");
+    try {
+      const file = new Blob([jsonText.value], { type: "application/json;charset=utf-8" });
+      url = URL.createObjectURL(file);
+      link.href = url;
+      link.download = `money-planner-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(link);
+      link.click();
+      jsonNotice("Download started.");
+    } catch (cause) {
+      console.error("Unable to download money JSON", cause);
+      showError("Could not save the file. Copy the JSON and save it manually.");
+    } finally {
+      link.remove();
+      // Allow the browser to start reading the download before releasing it.
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  });
 
   get("copy-json").addEventListener("click", async () => {
     if (!navigator.clipboard?.writeText) {
@@ -591,6 +655,7 @@
     }
     const session = dialogSession;
     const previousText = jsonText.value;
+    get("load-json").disabled = true;
     get("paste-json").disabled = true;
     get("import-json").disabled = true;
     try {
@@ -616,6 +681,7 @@
       }
     } finally {
       if (session === dialogSession) {
+        get("load-json").disabled = false;
         get("paste-json").disabled = false;
         get("import-json").disabled = workspace.disabled;
       }
@@ -630,7 +696,7 @@
       return;
     }
     if (!jsonText.value.trim()) {
-      showError("Paste JSON to import.");
+      showError("Paste JSON or load a backup file to import.");
       return;
     }
     let incoming;

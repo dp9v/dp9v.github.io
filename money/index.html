@@ -102,13 +102,16 @@
           <h2 id="json-heading">JSON</h2>
           <button type="button" id="close-json" class="secondary icon-button" aria-label="Close" title="Close">×</button>
         </div>
-        <p id="json-hint" class="muted" hidden>Existing months stay unchanged. Duplicates are skipped; changed versions are added separately.</p>
+        <p id="json-hint" class="muted" hidden>Paste JSON or load a backup file, then choose Import. Existing months stay unchanged. Duplicates are skipped; changed versions are added separately.</p>
+        <input id="json-file" type="file" accept=".json,application/json" hidden>
         <textarea id="json-text" aria-label="JSON" rows="10" spellcheck="false" autocomplete="off" placeholder="Paste JSON here"></textarea>
         <p id="json-error" class="error" role="alert" hidden></p>
         <p id="json-notice" class="notice" role="status" hidden></p>
         <div class="dialog-actions">
+          <button type="button" id="load-json" class="secondary">Load file</button>
           <button type="button" id="paste-json" class="secondary">Paste</button>
           <button type="button" id="copy-json">Copy</button>
+          <button type="button" id="download-json">Save file</button>
           <button type="submit" id="import-json">Import</button>
         </div>
       </form>
